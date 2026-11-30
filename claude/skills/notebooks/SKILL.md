@@ -5,17 +5,19 @@ description: Use when creating, editing, reviewing or running a Jupyter or marim
 
 # Notebooks
 
-A research notebook displays an analysis. A reader follows it top to bottom as named steps and trusts that every output came from the code it shows, run in order, on all the data.
+A research notebook displays an analysis. A reader follows it top to bottom as named steps and trusts that every output came from the code it shows, run in order, on all the data or on the sample its opening cell names.
 
 Prose follows `write-plainly`, checked with its `check-prose.sh`, and figures follow `visualization`. In marimo, reactive execution re-runs a cell's dependents (or marks them stale in lazy mode), a cell shows its last expression, a plot cell ends with the figure rather than `plt.show()`, and the `.py` file saves no outputs; the IPython, `pl.Config` and batch-runner rules below do not apply.
 
 ## Never shrink the data or the analysis to make a cell finish
 
-Never add `.sample()`, `.head()`, `[:N]` or any other row reduction to get past an out-of-memory error or a slow cell: results computed on a subset read as full-data results. Never drop an estimator, arm, outcome window or section to save time, or run a simulation below the scale its question is about. Fix the cause or ask first, note an approved reduction beside it, and check for reductions earlier edits inserted. Fine without asking: a display preview, a smoke run on a small slice whose numbers are never reported, pulling more data, and only as many simulation replications as the question needs.
+Never add `.sample()`, `.head()`, `[:N]` or any other row reduction to get past an out-of-memory error or a slow cell, since results computed on a subset read as full-data results. Never drop an estimator, arm, outcome window or section to save time, or run a simulation below the scale its question is about. Fix the cause or ask first, note an approved reduction beside it, and check for reductions that earlier edits inserted. Fine without asking: a display preview, a smoke run on a small slice whose numbers are never reported, pulling more data, and only as many simulation replications as the question needs.
+
+When the project's plan records an agreed sampling strategy (fewer days, a random sample of units, a downsampled majority class), use it, and state it in the opening cell's data line and beside every result it touches. Without an agreed strategy, use all the data; an A/B experiment's readout is all but never sampled.
 
 ## Structure
 
-- Open with a cell that states the question, the data (source, population, time window, pull date), the result's status (final, interim, simulated, at what scale) and where the main results are. That cell renders the facts held in the config or data.
+- Open with a cell that states the question, the data (source, population, time window, sampling, pull date), the result's status (final, interim, simulated, at what scale) and where the main results are. That cell renders the facts held in the config or data.
 - Before the first result, define each method, model or arm compared in a plain sentence. Call it everywhere (prose, table rows, labels, legends) by a plain name, the field's standard one where it exists, replacing any code coined during the work rather than prefixing it.
 - Keep one population, unit, outcome window and estimator throughout; a section that changes one says so first.
 - Keep each cell to a few named steps, not one `run_everything(...)` call that hides them. Move substantial logic (more than about 20 lines of transforms, estimation or plotting) into an importable module, or into a helpers cell when it is display-only and one-off. Fix a library you own rather than work around it in a cell.
