@@ -97,6 +97,14 @@ Run build, tests and lint after changes, and never claim done without them. Fix 
 
 Never hardcode outputs, trivialize mocks, or bypass, skip, comment out or delete tests to get code past them. Deleting or rewriting a test is fine when the test itself is the problem: it went stale after an intended change, its fixture or tolerance misstates reality, it only reaches inputs no caller produces, asserts nothing a caller reads, duplicates another, or is janky and brittle, such as a hash, a hardcoded value or a substring-in-string check on code, config or prose. Rewrite such a test to check the intended behaviour when that behaviour needs coverage, and name each fixed or deleted test in the report, with the test that keeps its coverage. What is never fine is weakening or deleting a test as a shortcut to a green gate: loosening an assertion a caller depends on, widening a tolerance without a measured reason, mocking away the behaviour under test, or removing a test that guards real behaviour because it is inconvenient.
 
+### Never write brittle tests on text or values {#no-brittle-tests}
+
+A test checks behaviour a caller depends on, never the wording or values the code happens to contain. Never write a test that asserts a constant's value, that a phrase, rule, heading or section is present in or absent from a prompt, template, doc or config, that output contains a substring of prose, or that a file hashes or renders byte-identically to a fixture. Such tests break on every wording change, catch no bug a caller could hit, and teach agents to stop improving the text, so they are harmful, not merely useless; a human engineer would not write them.
+
+- For prompts and templates, test the formatter: every input type renders, placeholders are filled, no stray braces or empty sections remain, and any structure a parser reads (an output block, a JSON schema) is present and round-trips through that parser.
+- A one-off check during a migration, such as old and new prompts rendering the same, is a script you run and discard, never a committed test.
+- This overrides any repo rule that asks for text, constant or presence pins. Delete such tests in files you touch, name them in your report, and keep a behavioural test wherever the behaviour needs coverage (#no-test-gaming).
+
 ### Latest versions, always {#latest-always}
 
 - Every run, job, test gate and notebook uses the latest version of every library when it starts. Never pin a version, commit or frozen tree, ship an older snapshot to a job, or hold a consumer on an old version to keep its numbers. A breaking change lands with adapters in its callers.
