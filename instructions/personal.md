@@ -55,7 +55,7 @@ Write unit tests too, beside the end-to-end tests the core prefers.
 
 ## Git (refines #git-writes)
 
-- **Push only with my explicit authorization.** I grant it per branch, per repo or per session ("you may push the feature branches this session"); then pushing the authorized branches is allowed. Force-push, history rewrites and publishing a review still need their own sign-off.
+- **Push feature branches freely, without asking.** Pushing a branch you work on is routine and never needs my sign-off. Force-push, history rewrites, pushing straight to a default branch, and publishing a review still need their own sign-off.
 - **No AI attribution anywhere in git or on GitHub:** commit messages, PR descriptions and PR replies carry none.
 
 ## Blocked commands (refines #denied-commands)
