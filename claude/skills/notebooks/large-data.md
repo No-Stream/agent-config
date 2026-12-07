@@ -4,7 +4,9 @@ These rules add detail to the "Large data and slow cells" section of the noteboo
 
 ## Memory
 
-The lazy scan puts column selection, row filters and downcasts in the plan and collects with the streaming engine:
+Compare the step's peak memory with the bytes its needed columns take before asking for a bigger machine. On a shared machine, estimate the peak first and stay well under its RAM. Every frame a cell binds stays in memory until deleted, so build large intermediates inside functions.
+
+Put column selection, row filters and downcasts in the lazy scan, and collect with the streaming engine:
 
 ```python
 window = (
@@ -25,6 +27,8 @@ window = (
 - Run high-cardinality aggregates (`n_unique`, a `group_by` with many keys) on their own instead of dozens of aggregates in one collect.
 
 ## Speed
+
+Run independent fits in parallel, with workers times threads under the physical core count and headroom on a shared machine.
 
 Set thread counts before the first import of a native library (NumPy, Polars, BLAS): in the environment that launches the kernel or script, in a Jupyter notebook's first cell, or in marimo's setup cell (`with app.setup:`). A marimo notebook run as `python notebook.py` imports NumPy, through matplotlib when it is installed, before its first ordinary cell, and an environment variable set after a library loads does nothing.
 
