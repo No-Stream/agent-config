@@ -197,6 +197,7 @@ Then weigh each fix that passes the end-state test by its wall clock against its
 - Notebooks hold orchestration and display, and logic lives in importable modules; the `notebooks` skill has the rules. Use marimo for new notebooks and leave existing `.ipynb` files as they are. Work on `.ipynb` files only through the MCP notebook tools, never by parsing their JSON, `python -c` or a script.
 - SQL: CTEs over nested subqueries, long clear aliases, and `EXPLAIN` before an expensive query, in the default dialect the layer names, if any.
 - Before hand-rolling a statistic, check for an existing implementation (the layer names any shared library), and put reusable methods there. Cross-validate a new estimator against published scipy, statsmodels or R values. Prefer conjugate or sufficient-statistic methods to sampling where they fit.
+- Power, detectable effects and sample sizes come from simulation: re-randomize past units under each candidate design, plant a pessimistic effect, and run the estimator the analysis plan registers. A formula's number appears at most beside that one, labelled a cross-check, since formulas run optimistic and miss how changes switched on together overlap.
 
 ### Code quality and tests
 
