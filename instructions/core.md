@@ -188,6 +188,7 @@ Then weigh each fix that passes the end-state test by its wall clock against its
 - Polars for all new tabular work. Where a codebase already uses pandas, keep it when a rewrite would only be churn (a production repo built on pandas stays on pandas), and write anything new in Polars. Convert to pandas only at a call into a library that requires it.
 - NumPy for tight math and inner loops on arrays taken from a frame; don't route pure numeric code through a dataframe.
 - Vectorize; a row loop or `.apply()` is almost always wrong. Prefer Float32 to Float64 (Float64 for money and long sums), Int32 to Int64, and Int16 where safe (counts under 30,000). Select columns early, downcast, stream, and free large frames between steps. Profile before optimizing, but obviously inefficient code needs no profiler.
+- GPU training and scoring run in bf16 or lower (fp8 or int8 where the stack supports it); fp32 only where a measured numerical need is written beside it.
 - Favor code that is cheap for people to maintain over faster or leaner code, short of waste: a step that keeps one core busy out of many, or a run far past its estimate, is a defect. Profile and fix it before waiting on it or asking for more compute. Run independent work in parallel, with workers times threads under the physical core count.
 - In pandas code, watch for numbers stored as object columns, misaligned indices, view-versus-copy confusion and bitwise operators on non-boolean columns.
 
