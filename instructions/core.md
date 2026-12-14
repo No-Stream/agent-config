@@ -74,6 +74,10 @@ Never send anything a person receives without my explicit permission for that sp
 - **Validate early, loudly and often.** Raise as soon as you can name an invariant, at the outermost frame that can see the bad state, so the trace points at the cause even where an inner frame would also crash. A check that raises adds no branch and is never defensive programming (#aesthetics); what is banned is code that handles the bad state: returns a default, falls back, swallows, or logs and continues.
 - Validate dataframe dtypes, shapes and join alignment at boundaries; a pandas `SettingWithCopyWarning` is usually a bug.
 
+### A missing dependency gets fixed, never worked around {#fix-dependencies}
+
+When a step needs a package, binary, model, file or service that is missing or won't load, fix it before going on: install it into the environment that should hold it, repair whatever broke it, or run the tool the way it declares (a script that names its own dependencies runs through its declared runner, not whichever interpreter is at hand). Then run the step. Never skip the step, swap in a weaker check, estimate its result, add a fallback, or report it as skipped and carry on: a dependency left broken breaks the box for every later session. When the fix needs something only I can give (root, a credential, a sign-off), ask for exactly that and hold every step that depends on it.
+
 ### Imports at the top of the file {#imports-at-top}
 
 Imports are absolute and at the top of the module, in every repo, including ones you don't own. Hoist an inline import or restructure; a circular import is usually fixed by importing the module instead of the name. The rare import that can't move (an unbreakable cycle, side effects that must wait) carries `# noqa: PLC0415 reason: <at least five words>` and is named in your report or PR description. No repo convention, plan or review makes inline imports an idiom to copy, even where the owners' code has them.
