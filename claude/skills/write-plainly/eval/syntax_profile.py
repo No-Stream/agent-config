@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --upgrade --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["nltk", "spacy", "spacy-curated-transformers", "torch"]
+# dependencies = ["nltk", "spacy", "spacy-transformers", "torch"]
 #
 # [[tool.uv.index]]
 # name = "pytorch-cpu"

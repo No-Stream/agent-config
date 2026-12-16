@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --upgrade --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["nltk", "spacy", "spacy-curated-transformers", "torch"]
+# dependencies = ["nltk", "spacy", "spacy-transformers", "torch"]
 #
 # [[tool.uv.index]]
 # name = "pytorch-cpu"
@@ -240,8 +240,4 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    # spacy-curated-transformers calls the deprecated torch.jit.script; nothing here can fix that.
-    warnings.filterwarnings(
-        "ignore", message=r"`torch\.jit\.script` is deprecated", category=FutureWarning
-    )
     raise SystemExit(main())
