@@ -4,7 +4,7 @@ Python, which the tests give the script's dependencies, so the real syntax linte
 import os
 import sys
 
-UV_RUN_OPTIONS = ["run", "--quiet", "--upgrade", "--script"]
+UV_RUN_OPTIONS = ["run", "--quiet", "--upgrade", "--exact", "--script"]
 
 
 def main() -> None:
