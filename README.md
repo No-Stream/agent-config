@@ -30,7 +30,7 @@ write-plainly linters need [uv](https://docs.astral.sh/uv/), network access, and
 `gem install sloplint` so that `sloplint` is on `PATH`. uv runs slop-guard, and runs the syntax linter
 `lint_syntax.py` with spaCy, its transformer support, torch's CPU build and NLTK, resolving the newest release of each on
 every run, and installs a Python that the script accepts if none is installed. On first use, the syntax linter downloads spaCy's
-`en_core_web_trf` model, about 460 MB, and the Open English WordNet into `~/.cache/write-plainly`.
+`en_core_web_hftrf` model (its `en_core_web_trf` on spacy-transformers), about 480 MB, and the Open English WordNet into `~/.cache/write-plainly`.
 
 The paths in `REPO_OWNED` in `sync.py` are edited in this repo, and each machine uses them through symlinks at the
 live paths that the dict maps them to. To set that up in a clone, run `scripts/link-repo-owned.sh --layer personal` on my

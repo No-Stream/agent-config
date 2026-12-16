@@ -18,7 +18,7 @@ Run these after any change, and keep them green:
 
 ```bash
 uv run --no-project --with pytest python -m pytest tests
-(cd claude/skills/write-plainly && uv run --no-project --with pytest --with nltk --with spacy --with spacy-curated-transformers --with torch --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match python -m pytest tests)
+(cd claude/skills/write-plainly && uv run --no-project --with pytest --with nltk --with spacy --with spacy-transformers --with torch --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match python -m pytest tests)
 (cd claude/skills/visualization && uv run --no-project --with pytest --with matplotlib --with numpy --with pandas --with pillow python -m pytest tests)
 python3 sync.py --check
 ruff check . && ruff format --check .
