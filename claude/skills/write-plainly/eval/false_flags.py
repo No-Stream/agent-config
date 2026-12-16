@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --upgrade --script
+#!/usr/bin/env -S uv run --upgrade --exact --script
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["nltk", "spacy", "spacy-transformers", "torch", "trafilatura"]

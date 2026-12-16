@@ -1,4 +1,4 @@
-#!/usr/bin/env -S uv run --upgrade --script
+#!/usr/bin/env -S uv run --upgrade --exact --script
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["nltk", "spacy", "spacy-transformers", "torch"]
@@ -36,8 +36,8 @@ of its person and thing subjects as JSON lines, and prints the pooled profile of
 arm. Both parse in chunks of `PARSE_CHUNK_TEXTS` texts, the reference one paragraph per text, and
 log the texts done, the total and the elapsed seconds after each chunk:
 
-    uv run --upgrade syntax_profile.py reference --text ref.txt --out reference.json
-    uv run --upgrade syntax_profile.py profile --manifest docs.jsonl --reference reference.json \
+    uv run --upgrade --exact syntax_profile.py reference --text ref.txt --out reference.json
+    uv run --upgrade --exact syntax_profile.py profile --manifest docs.jsonl --reference reference.json \
         --out totals.jsonl
 """
 

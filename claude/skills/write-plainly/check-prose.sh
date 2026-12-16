@@ -139,7 +139,7 @@ run_linter "house rules (lint_prose.py)" python3 "$skill_dir/lint_prose.py" ${li
 # lint_syntax.py declares its own dependencies; four threads per pool; torch's cache off TMPDIR.
 run_linter "syntax (lint_syntax.py)" env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 \
     TORCHINDUCTOR_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/write-plainly/torchinductor" \
-    uv run --quiet --upgrade --script "$skill_dir/lint_syntax.py" "${targets[@]}"
+    uv run --quiet --upgrade --exact --script "$skill_dir/lint_syntax.py" "${targets[@]}"
 # impact-noun-bare fires on careful research prose ("the impact of X on Y"); see eval/README.md.
 run_linter "sloplint" sloplint check --markdown --ignore impact-noun-bare "${targets[@]}"
 run_linter "slop-guard" slop_guard "${targets[@]}"
