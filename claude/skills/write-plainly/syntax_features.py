@@ -7,9 +7,9 @@ language", gives the preparation and the differences.
 
 Interface:
 
-- `load_model()` returns spaCy's `en_core_web_trf` at the newest version compatible with the
-  installed spaCy, fetched once into `cache_dir()`, which is `$XDG_CACHE_HOME/write-plainly`
-  (default `~/.cache`).
+- `load_model()` returns spaCy's `en_core_web_hftrf`, its RoBERTa English model run through
+  spacy-transformers, at the newest release for the installed spaCy, fetched once into
+  `cache_dir()`, which is `$XDG_CACHE_HOME/write-plainly` (default `~/.cache`).
 - `analyze(text, nlp, noun_lemmas)` returns the document's `Sentence`s in order, and
   `analyze_texts(texts, nlp, noun_lemmas)` does the same for many documents in one parsing pass.
   `noun_lemmas`, the lemmas a human corpus uses mostly as nouns, is the reference for denominal
@@ -30,9 +30,9 @@ from __future__ import annotations
 
 import fcntl
 import functools
-import json
 import os
 import shutil
+import subprocess
 import tempfile
 import urllib.request
 import zipfile
@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import spacy
+from packaging.version import Version
 from spacy.cli.download import get_model_filename
 from spacy.language import Language
 from spacy.tokens import Doc, Token
@@ -56,7 +57,8 @@ from lint_prose_markdown import (
     stretches,
 )
 
-MODEL_NAME = "en_core_web_trf"
+MODEL_NAME = "en_core_web_hftrf"
+MODEL_REPOSITORY = "https://github.com/explosion/spacy-models"
 NOUN_STACK_MIN_NOUNS = 3
 LENGTH_BINS = ((1, 5), (6, 10), (11, 15), (16, 20), (21, 30))
 PIPE_BATCH_SIZE = 256
@@ -178,13 +180,24 @@ def cache_dir() -> Path:
 
 
 def _latest_compatible_version() -> str:
-    """Return the newest model version spaCy's compatibility table lists for this spaCy."""
-    with urllib.request.urlopen(spacy.about.__compatibility__, timeout=30) as response:
-        table = json.load(response)["spacy"]
+    """Return the newest model release tagged for this spaCy's minor version.
+
+    The release tags are read because spaCy's compatibility table lists a version of this model
+    that was never released.
+    """
     minor = get_minor_version(spacy.about.__version__)
-    if minor not in table or MODEL_NAME not in table[minor]:
-        raise LookupError(f"spaCy's compatibility table has no {MODEL_NAME} for spaCy {minor}")
-    return table[minor][MODEL_NAME][0]
+    prefix = f"refs/tags/{MODEL_NAME}-"
+    listing = subprocess.run(
+        ["git", "ls-remote", "--refs", MODEL_REPOSITORY, f"{prefix}{minor}.*"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    ).stdout
+    versions = [line.partition(prefix)[2] for line in listing.splitlines()]
+    if not versions:
+        raise LookupError(f"{MODEL_REPOSITORY} has no {MODEL_NAME} release for spaCy {minor}")
+    return max(versions, key=Version)
 
 
 def _fetch_model(version: str, model_dir: Path) -> None:
@@ -203,7 +216,7 @@ def _fetch_model(version: str, model_dir: Path) -> None:
 
 @functools.lru_cache(maxsize=1)
 def load_model() -> Language:
-    """Load en_core_web_trf at the newest version compatible with the installed spaCy."""
+    """Load en_core_web_hftrf at the newest version compatible with the installed spaCy."""
     version = _latest_compatible_version()
     cache = cache_dir()
     cache.mkdir(parents=True, exist_ok=True)
@@ -320,7 +333,7 @@ def _noun_stacks(reader: _Reader) -> tuple[NounStack, ...]:
     for token in reader.doc:
         if token.pos_ not in NOUN_POS or token.dep_ == "compound":
             continue
-        chain = sorted(_compound_nouns(token), key=lambda noun: noun.i)
+        chain = _with_whole_words(reader.doc, _compound_nouns(token))
         nouns = [noun for noun in chain if reader.is_word(noun) and not reader.is_placeholder(noun)]
         if len(nouns) < NOUN_STACK_MIN_NOUNS:
             continue
@@ -338,6 +351,18 @@ def _continues_word(doc: Doc, token: Token) -> bool:
         return False
     joiner, before = doc[token.i - 1], doc[token.i - 2]
     return joiner.text in ("-", "/") and not joiner.whitespace_ and not before.whitespace_
+
+
+def _with_whole_words(doc: Doc, chain: Iterable[Token]) -> list[Token]:
+    """A compound chain in text order, with the noun pieces before any hyphen or slash word it
+    holds only part of, since the parser can attach "I" in "I/O" by another arc than compound."""
+    pieces = {token.i: token for token in chain}
+    for token in list(pieces.values()):
+        while _continues_word(doc, token):
+            token = doc[token.i - 2]
+            if token.pos_ in NOUN_POS:
+                pieces[token.i] = token
+    return [pieces[index] for index in sorted(pieces)]
 
 
 def _clause_end(reader: _Reader, verb: Token) -> Token:

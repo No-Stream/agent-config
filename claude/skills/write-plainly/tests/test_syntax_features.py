@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-import json
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -33,40 +33,44 @@ class TestLoadModel:
     def test_loads_the_transformer_english_model_for_the_installed_spacy(
         self, nlp: Language
     ) -> None:
-        assert (nlp.meta["lang"], nlp.meta["name"]) == ("en", "core_web_trf")
+        assert f"{nlp.meta['lang']}_{nlp.meta['name']}" == syntax_features.MODEL_NAME
         assert is_compatible_version(spacy.about.__version__, nlp.meta["spacy_version"])
         assert {"transformer", "tagger", "parser", "lemmatizer", "ner"} <= set(nlp.pipe_names)
 
-    def test_takes_the_newest_version_the_compatibility_table_lists(
+    @staticmethod
+    def _answer_tags(monkeypatch: pytest.MonkeyPatch, versions: list[str]) -> None:
+        """Answer `git ls-remote` with release tags of the model at these versions."""
+        listing = "".join(
+            f"{index:040x}\trefs/tags/{syntax_features.MODEL_NAME}-{version}\n"
+            for index, version in enumerate(versions)
+        )
+
+        def run(command: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess(command, 0, stdout=listing, stderr="")
+
+        monkeypatch.setattr(syntax_features.subprocess, "run", run)
+
+    def test_takes_the_newest_release_tagged_for_the_installed_spacy(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         minor = get_minor_version(spacy.about.__version__)
-        table = {"spacy": {minor: {"en_core_web_trf": ["9.1.0", "9.0.0"]}}}
-        monkeypatch.setattr(
-            syntax_features.urllib.request,
-            "urlopen",
-            lambda url, timeout: io.BytesIO(json.dumps(table).encode()),
-        )
-        assert syntax_features._latest_compatible_version() == "9.1.0"
+        self._answer_tags(monkeypatch, [f"{minor}.9", f"{minor}.10", f"{minor}.2"])
+        assert syntax_features._latest_compatible_version() == f"{minor}.10"
 
-    def test_a_spacy_the_table_does_not_list_is_an_error(
+    def test_a_spacy_with_no_tagged_release_is_an_error(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        table = {"spacy": {"0.1": {"en_core_web_trf": ["0.1.0"]}}}
-        monkeypatch.setattr(
-            syntax_features.urllib.request,
-            "urlopen",
-            lambda url, timeout: io.BytesIO(json.dumps(table).encode()),
-        )
+        self._answer_tags(monkeypatch, [])
         with pytest.raises(LookupError):
             syntax_features._latest_compatible_version()
 
     def test_unpacks_the_wheel_into_the_cache_and_leaves_no_scratch(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
+        release = f"{syntax_features.MODEL_NAME}-9.1.0"
         wheel = io.BytesIO()
         with zipfile.ZipFile(wheel, "w") as archive:
-            archive.writestr("en_core_web_trf/en_core_web_trf-9.1.0/meta.json", "{}")
+            archive.writestr(f"{syntax_features.MODEL_NAME}/{release}/meta.json", "{}")
         urls: list[str] = []
 
         def serve(url: str, timeout: int) -> io.BytesIO:
@@ -74,11 +78,10 @@ class TestLoadModel:
             return io.BytesIO(wheel.getvalue())
 
         monkeypatch.setattr(syntax_features.urllib.request, "urlopen", serve)
-        model_dir = tmp_path / "en_core_web_trf-9.1.0"
+        model_dir = tmp_path / release
         syntax_features._fetch_model("9.1.0", model_dir)
-        release = "en_core_web_trf-9.1.0"
         assert urls == [f"{spacy.about.__download_url__}/{release}/{release}-py3-none-any.whl"]
-        assert (model_dir / "en_core_web_trf" / release / "meta.json").is_file()
+        assert (model_dir / syntax_features.MODEL_NAME / release / "meta.json").is_file()
         assert [path.name for path in tmp_path.iterdir()] == [model_dir.name]
 
 
