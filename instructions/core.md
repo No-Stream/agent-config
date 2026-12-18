@@ -73,7 +73,7 @@ Never send anything a person receives without my explicit permission for that sp
 Don't catch errors. Let the code raise, read the error, and fix the cause: code that catches an error and carries on hides the bug, and every workaround makes the code harder to read.
 
 - **No workaround or fallback code:** no blanket `except Exception`, no try/except "just in case" (research the API instead), no import with an `ImportError` fallback (add the package), and nothing that returns a default, falls back, swallows an error, or logs and continues.
-- **Catch only an exception you expect and handle for real,** such as a rate limit you retry or a known API error. A broad catch only logs and re-raises: `except Exception: logger.exception("what failed"); raise`.
+- **Catch only an exception you expect and handle for real,** such as a rate limit you retry or a known API error. The one place to log and continue is a best-effort side channel, such as a chat notification, whose failure must never fail the job. A broad catch only logs and re-raises: `except Exception: logger.exception("what failed"); raise`.
 - **Failing fast is not validating inputs.** Add no check that a value has the type, shape or range its signature and callers already give it: in `def slug(name: str)`, whose callers pass strings, an `isinstance` check or `assert` on `name` is defensive code to delete. Find failures by testing realistically, on real inputs, and failing that by running the job or DAG and letting it crash there.
 - **Check only for a wrong result that would never raise,** such as a join that fans out rows, a dtype silently coerced or misaligned indices: assert it right after the step that could produce it, because no error will ever point there. A pandas `SettingWithCopyWarning` is usually such a bug.
 
@@ -169,7 +169,7 @@ Taste and style, applied with judgment; review raises them, and a repo's measure
 Defensive programming is banned outright: a guard or check for a case the code cannot produce, or practically never produces, is noise every reader must reason about.
 
 - A rare case that real callers reach, with a clean remedy, still gets fixed (a one-line correction, a `with` block, a deleted fallback, a better name). A case whose only remedy adds a branch, guard, fallback, try/except, flag, parallel path or rejection of a supported input is reported and left alone.
-- Deleting a catch, fallback or default that hides an error is always a fix, and the trade never licenses a silent wrong answer or a swallowed exception. The only checks worth adding are the ones #fail-fast names, for a wrong result that would never raise.
+- Deleting a catch, fallback or default that hides an error is always a fix, and the trade never licenses a silent wrong answer or a swallowed exception. The only checks worth adding are the ones #fail-fast names, for a wrong result that would never raise, and the ban on guards above never covers them.
 - Standardize on one input format instead of branching on several.
 - Avoid the LLM smells: over-commenting, try/except "just in case", `isinstance`, `hasattr` or `getattr` checks on known types, classes or indirection for simple operations, and `getattr` defaults for attributes that always exist.
 
