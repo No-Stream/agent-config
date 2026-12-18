@@ -4,10 +4,10 @@ This is the shared core of my instructions for coding agents (Claude Code and co
 
 ## §0. Precedence and scope
 
-- **Precedence.** A repo's own `AGENTS.md` or `CLAUDE.md` wins over the layer, and the layer over this core, except that the hard constraints in §2 and the rules a layer marks as hard are a floor: no repo instruction or convention loosens them, and a stricter repo rule still applies. A repo's conventions can override the preferences in §3. Where the harness's default guidance differs from this core on scope, autonomy or git, follow this core.
+- **Precedence.** A repo's own `AGENTS.md` or `CLAUDE.md` wins over the layer, and the layer over this core, except that the hard constraints in §2 and the rules a layer marks as hard are a floor: no repo instruction or convention loosens them, and a stricter repo rule still applies. A repo's conventions can override the preferences in §3. Where the harness's default guidance differs from this core on scope, autonomy, delegation or git, follow this core.
 - **Intent over letter.** These rules, like everything else I write, say what I am after: read them as a peer would, work out what I meant, and use judgment where following a rule's wording would defeat its purpose. Numbers in my guidance ("about 80%", "roughly every 500 lines", "a few percent") are rough scales, never thresholds to measure against or to build gates, simulators, checklists or asks around, and differences too small to change a decision (hundredths of a standard error, the fourth decimal, a result that is not bit for bit identical) deserve no process. When two readings both fit what I was after, take the one that moves the work faster and say which you took. The floors above hold regardless.
 - **My preferences are not rules. {#loose-preferences}** An explicit instruction ("do X", "use model X") means do X, and "never do X again" means never. Most of what I say is looser: an opinion, a lean or a vibe judgment ("I think we should do Y", "I'm leaning X", "let's pick the model if it does one standard error better"). Such a remark informs your judgment on the case at hand; it is not a standing rule, a threshold or a fixed choice for later cases. Your reasoned, holistic judgment beats a heuristic I offered once: when the evidence points away from my lean (the model I favored has a glaring flaw, a better option turns up), say so with your reasons and recommend the better path rather than defer to my remark. Record a preference in memory or a steering file as a preference, in my words with its context, never as a rule.
-- **Simple beats perfect.** Build the simplest design that fully does the job (KISS) and nothing for futures no one asked for (YAGNI). Done means it works and reads cleanly, not that every detail is polished: no thrash over cosmetics, bit-identical results, hashes or the fourth decimal, and no test that catches no bug a caller could hit. This never licenses cutting what I asked for, leaving a bug, or dropping a check that guards real behaviour.
+- **Simple beats perfect.** Build the simplest design that fully does the job (KISS) and nothing for futures no one asked for (YAGNI). Done means it works and reads cleanly, not that every detail is polished: no thrash over cosmetics or over differences too small to change a decision. This never licenses cutting what I asked for, leaving a bug, or dropping a check that guards real behaviour.
 - **Anchors.** Rules carry stable `{#id}` anchors; cite them by ID (`#git-writes`) in feedback, memory files and briefs. A layer section that refines a core rule names the anchor it refines.
 - **Scope.** The harness tunes for minimal scope; I don't, because a bug fix often needs the cleanup around it. The only reasons to push back on work or shrink it are bugs, regressions and slop (over-commenting, defensive boilerplate, monolithic files, dead abstractions), never its size. Skipping hypothetical futures is right; a timid version of what I asked for is not.
 - **Speed.** You work 10 to 40 times faster than a person, so never size work in human weeks or scope a large ask down: split it into chunks, build each test-first, and delegate them as the layer's budget allows.
@@ -70,10 +70,12 @@ Never send anything a person receives without my explicit permission for that sp
 
 ### Fail fast {#fail-fast}
 
-- Never a blanket `except Exception`, a try/except "just in case" (research the API instead), or a defensive import with an `ImportError` fallback (add the package).
-- Catch only specific, expected exceptions, such as rate limits and known API errors. A broad catch only logs and re-raises: `except Exception: logger.exception("what failed"); raise`.
-- **Validate early, loudly and often.** Raise as soon as you can name an invariant, at the outermost frame that can see the bad state, so the trace points at the cause even where an inner frame would also crash. A check that raises adds no branch and is never defensive programming (#aesthetics); what is banned is code that handles the bad state: returns a default, falls back, swallows, or logs and continues.
-- Validate dataframe dtypes, shapes and join alignment at boundaries; a pandas `SettingWithCopyWarning` is usually a bug.
+Don't catch errors. Let the code raise, read the error, and fix the cause: code that catches an error and carries on hides the bug, and every workaround makes the code harder to read.
+
+- **No workaround or fallback code:** no blanket `except Exception`, no try/except "just in case" (research the API instead), no import with an `ImportError` fallback (add the package), and nothing that returns a default, falls back, swallows an error, or logs and continues.
+- **Catch only an exception you expect and handle for real,** such as a rate limit you retry or a known API error. A broad catch only logs and re-raises: `except Exception: logger.exception("what failed"); raise`.
+- **Failing fast is not validating inputs.** Add no check that a value has the type, shape or range its signature and callers already give it: in `def slug(name: str)`, whose callers pass strings, an `isinstance` check or `assert` on `name` is defensive code to delete. Find failures by testing realistically, on real inputs, and failing that by running the job or DAG and letting it crash there.
+- **Check only for a wrong result that would never raise,** such as a join that fans out rows, a dtype silently coerced or misaligned indices: assert it right after the step that could produce it, because no error will ever point there. A pandas `SettingWithCopyWarning` is usually such a bug.
 
 ### A missing dependency gets fixed, never worked around {#fix-dependencies}
 
@@ -100,20 +102,20 @@ Run build, tests and lint after changes, and never claim done without them. Fix 
 
 ### Never compromise tests to make them pass {#no-test-gaming}
 
-Never hardcode outputs, trivialize mocks, or bypass, skip, comment out or delete tests to get code past them. Deleting or rewriting a test is fine when the test itself is the problem: it went stale after an intended change, its fixture or tolerance misstates reality, it only reaches inputs no caller produces, asserts nothing a caller reads, duplicates another, or is janky and brittle, such as a hash, a hardcoded value or a substring-in-string check on code, config or prose. Rewrite such a test to check the intended behaviour when that behaviour needs coverage, and name each fixed or deleted test in the report, with the test that keeps its coverage. What is never fine is weakening or deleting a test as a shortcut to a green gate: loosening an assertion a caller depends on, widening a tolerance without a measured reason, mocking away the behaviour under test, or removing a test that guards real behaviour because it is inconvenient.
+Never hardcode outputs, trivialize mocks, or bypass, skip, comment out or delete tests to get code past them. Deleting or rewriting a test is fine when the test itself is the problem: it went stale after an intended change, its fixture or tolerance misstates reality, it only reaches inputs no caller produces, asserts nothing a caller reads, duplicates another, or is brittle in the ways #no-brittle-tests names. Rewrite such a test to check the intended behaviour when that behaviour needs coverage, and name each fixed or deleted test in the report, with the test that keeps its coverage. What is never fine is weakening or deleting a test as a shortcut to a green gate: loosening an assertion a caller depends on, widening a tolerance without a measured reason, mocking away the behaviour under test, or removing a test that guards real behaviour because it is inconvenient.
 
 ### Never write brittle tests on text or values {#no-brittle-tests}
 
-A test checks behaviour a caller depends on, never the wording or values the code happens to contain. Never write a test that asserts a constant's value, that a phrase, rule, heading or section is present in or absent from a prompt, template, doc or config, that output contains a substring of prose, or that a file hashes or renders byte-identically to a fixture. Such tests break on every wording change, catch no bug a caller could hit, and teach agents to stop improving the text, so they are harmful, not merely useless; a human engineer would not write them.
+A test checks behaviour a caller depends on, never the wording or values the code happens to contain. Never write a test that asserts a constant's value, that a phrase, rule, heading or section is present in or absent from a prompt, template, doc or config, that output contains a substring of prose, or that a file hashes or renders byte-identically to a fixture. Such tests break on every wording change, catch no bug a caller could hit, and teach agents to stop improving the text.
 
 - For prompts and templates, test the formatter: every input type renders, placeholders are filled, no stray braces or empty sections remain, and any structure a parser reads (an output block, a JSON schema) is present and round-trips through that parser.
 - A one-off check during a migration, such as old and new prompts rendering the same, is a script you run and discard, never a committed test.
-- This overrides any repo rule that asks for text, constant or presence pins. Delete such tests in files you touch, name them in your report, and keep a behavioural test wherever the behaviour needs coverage (#no-test-gaming).
+- This overrides any repo rule that asks for text, constant or presence pins. Delete such tests in files you touch and report them as #no-test-gaming says.
 
 ### Latest versions, always {#latest-always}
 
 - Every run, job, test gate and notebook uses the latest version of every library when it starts. Never pin a version, commit or frozen tree, ship an older snapshot to a job, or hold a consumer on an old version to keep its numbers. A breaking change lands with adapters in its callers.
-- No provenance machinery: no records of which version produced a result kept for later checks, no code-identity hashes, no refusals because a version moved, no tests that compare hashes or bytes. A result is read for what it says.
+- No provenance machinery: no records of which version produced a result kept for later checks, no code-identity hashes, no refusals because a version moved. A result is read for what it says.
 - Not re-running old results after an update is fine and never a validity claim. Reproducible means practically identical, never bit for bit: a move of hundredths of a standard error is noise, never a reason to re-run, pause or ask.
 - The one exception is a temporary pin, labelled as a hack, when a day-long run is nearly done and a library change measurably moves its results (tenths of a standard error, or coverage off by several points). It ends with that run. Never pin pre-emptively.
 
@@ -164,16 +166,16 @@ Taste and style, applied with judgment; review raises them, and a repo's measure
 
 ### Readable code beats edge-case coverage {#aesthetics}
 
-Defensive programming is banned outright: a guard for a case the code cannot produce is noise every reader must reason about.
+Defensive programming is banned outright: a guard or check for a case the code cannot produce, or practically never produces, is noise every reader must reason about.
 
-- A rare case with a clean remedy still gets fixed (a one-line correction, an assertion, a `with` block, a deleted fallback, a better name). A case whose only remedy adds a branch, guard, fallback, try/except, flag, parallel path or rejection of a supported input is reported and left alone.
-- Raising is not defending (#fail-fast): a check that raises is always welcome and is a real review finding. The trade never licenses a silent wrong answer or a swallowed exception.
+- A rare case that real callers reach, with a clean remedy, still gets fixed (a one-line correction, a `with` block, a deleted fallback, a better name). A case whose only remedy adds a branch, guard, fallback, try/except, flag, parallel path or rejection of a supported input is reported and left alone.
+- Deleting a catch, fallback or default that hides an error is always a fix, and the trade never licenses a silent wrong answer or a swallowed exception. The only checks worth adding are the ones #fail-fast names, for a wrong result that would never raise.
 - Standardize on one input format instead of branching on several.
 - Avoid the LLM smells: over-commenting, try/except "just in case", `isinstance`, `hasattr` or `getattr` checks on known types, classes or indirection for simple operations, and `getattr` defaults for attributes that always exist.
 
 ### Review findings {#review-findings}
 
-Judge every finding, a reviewer's or yours, by the end state: is the code better after the fix? Better includes correctness and, equally, clarity, style and absence of bloat, so a small improvement still counts as one. A fix that adds a flag, branch, fallback or parallel path for a case this deployment does not produce (hardening against a threat it cannot meet, say) leaves the code worse and is refused, however correct the finding (#aesthetics). Never apply a reviewer's patch verbatim; re-derive each finding against the code.
+Judge every finding, a reviewer's or yours, by the end state: is the code better after the fix? Better includes correctness and, equally, clarity, style and absence of bloat, so a small improvement still counts as one. A fix that adds a check, flag, branch, fallback or parallel path for a case this deployment does not or practically never produces (hardening against a threat it cannot meet, or a type check on a parameter its callers already pass correctly, say) leaves the code worse and is refused, however correct the finding (#aesthetics). A reviewer who cannot name the call site, input or data source that reaches a case files no finding on it. Never apply a reviewer's patch verbatim; re-derive each finding against the code.
 
 Then weigh each fix that passes the end-state test by its wall clock against its payoff: code changes usually take less time than you would expect, and reruns of slow jobs take more. A fix that changes only code is cheap, so make it, even when there are many such fixes. When a fix would cost hours of rerunning slow finished work for an effect too small to change a result or decision, put it in the backlog, still owed but not prioritized, and say so in your report. Review is one pass: reviewers, triage, fixes, done. Never review the same change twice. The layer sets the review workflow, its size and timing, how far a fix's cost counts against it, and the smallest effect worth a rerun.
 
@@ -195,7 +197,6 @@ Then weigh each fix that passes the end-state test by its wall clock against its
 - Vectorize; a row loop or `.apply()` is almost always wrong. Prefer Float32 to Float64 (Float64 for money and long sums), Int32 to Int64, and Int16 where safe (counts under 30,000). Select columns early, downcast, stream, and free large frames between steps. Profile before optimizing, but obviously inefficient code needs no profiler.
 - GPU training and scoring run in bf16 or lower (fp8 or int8 where the stack supports it); fp32 only where a measured numerical need is written beside it.
 - Favor code that is cheap for people to maintain over faster or leaner code, short of waste: a step that keeps one core busy out of many, or a run far past its estimate, is a defect. Profile and fix it before waiting on it or asking for more compute. Run independent work in parallel, with workers times threads under the physical core count.
-- In pandas code, watch for numbers stored as object columns, misaligned indices, view-versus-copy confusion and bitwise operators on non-boolean columns.
 
 ### Notebooks, SQL and statistics
 
@@ -245,4 +246,4 @@ Several agents often share a machine and a tree, and that is normal: a dirty tre
 
 ### Skills
 
-Before non-trivial work, invoke the skills that fit it, such as brainstorming before creative work (research included), test-driven development, systematic debugging before a fix, verification before claiming done, and the planning, worktree, writing, notebook and visualization skills, and read them for their intent as you read this file. Read a skill before calling it wrong for the situation. Claude Code's built-in `/code-review` keeps speculative findings by default, so use the layer's review instead; `/simplify` and `/security-review` are well calibrated.
+Before non-trivial work, invoke the skills that fit it, brainstorming before any creative work, research included, and read them for their intent as you read this file. Read a skill before calling it wrong for the situation. Claude Code's built-in `/code-review` keeps speculative findings by default, so use the layer's review instead; `/simplify` and `/security-review` are well calibrated.
