@@ -109,17 +109,17 @@ How a sentence makes its claim:
   compressed noun phrase coined during the work ("the warm path," "tier-2 scores"). It covers a paraphrase standing in
   for a standard term this reader knows ("each half scored by a model trained on the other half" for cross-fitting). So
   does a pair of plain words that a reader outside the work has never seen together ("a two-click gap," "the late-reply
-  cost"), whose meaning the reader has to guess. A name the document gives something new ("the companion" for a
-  function added beside an old one) counts too. So does a second name for something the document already named ("the pool" and
-  "the candidate pool"); the fix keeps the name a reader outside the work would know and uses it throughout. So do an abbreviation the intended reader
-  does not know, used before it is defined, and an invented term where the field has a standard one. A term the intended
-  reader knows, as defined above, is not shorthand. The fix explains a term of art in a short plain clause where it
-  first appears and keeps the term ("idempotent, meaning that sending a request twice has the same effect as sending it
-  once"). For any other term, the fix uses the standard term where this reader's field has one, and otherwise explains
-  the term the same way or replaces it with the plain description. A coined pair with no standard term is replaced with
-  the plain words it stands for ("the two extra clicks the new menu takes").
-  Explain in words the intended reader knows, never with a statistic or another unexplained term: "the estimate is too
-  close to zero, given its noise, to rule zero out," not "a t of 1.4 on 22 df."
+  cost"), whose meaning the reader has to guess. A name the document gives something new ("the companion" for a function
+  added beside an old one) counts too. So does a second name for something the document already named ("the pool" and
+  "the candidate pool"); the fix keeps the name a reader outside the work would know and uses it throughout. So do an
+  abbreviation the intended reader does not know, used before it is defined, and an invented term where the field has a
+  standard one. A term the intended reader knows, as defined above, is not shorthand. The fix explains a term of art in
+  a short plain clause where it first appears and keeps the term ("idempotent, meaning that sending a request twice has
+  the same effect as sending it once"). For any other term, the fix uses the standard term where this reader's field has
+  one, and otherwise explains the term the same way or replaces it with the plain description. A coined pair with no
+  standard term is replaced with the plain words it stands for ("the two extra clicks the new menu takes"). Explain in
+  words the intended reader knows, never with a statistic or another unexplained term: "the estimate is too close to
+  zero, given its noise, to rule zero out," not "a t of 1.4 on 22 df."
 - `figurative`: a word used in a sense other than its literal one for this subject, stock or fresh. That covers an idiom
   anyone could use about anything ("move the needle," "unlock," "landscape") and an artifact given a will or a voice
   ("the data wants"). It also covers an image the writer made up, such as a method called a ladder, bridge or lens, or a
