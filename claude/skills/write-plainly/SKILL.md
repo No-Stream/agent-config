@@ -5,7 +5,7 @@ description: Use when writing, co-drafting or revising nonfiction prose that peo
 
 # Write plainly
 
-Write so the reader understands on the first reading, with the least effort. Preserve accuracy and meaning first; then aim for clarity, information density, intuitive explanation, and rigor without verbosity. A document should take longer to write than to read. The register is casual, straightforward and a bit breezy, and also direct and literal: plain words around the field's standard terms, with no metaphor, flash, or sales and search-engine language. From technical standards take only their precision: stable terms, modality treated as content, explicit conditions, and claims that the reader can check. First person, contractions, and direct judgments are fine.
+Write so the reader understands on the first reading, with the least effort. Preserve accuracy and meaning first; then aim for clarity, information density, intuitive explanation, and rigor without verbosity. A document should take longer to write than to read. The register is casual, straightforward and a bit breezy, and also direct and literal: plain words, with no metaphor, flash, or sales and search-engine language. From technical standards take only their precision: stable terms, modality treated as content, explicit conditions, and claims that the reader can check. First person, contractions, and direct judgments are fine.
 
 Sounding human gets little weight, and sounding polished or impressive gets none. The obvious model tics still matter, because a reader who spots one stops reading carefully.
 

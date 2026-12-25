@@ -96,9 +96,9 @@ What a passage gives the reader:
 - `figure`: a figure whose point a reader cannot get at a glance, or a caption that repeats what the figure's title,
   labels or legend already say. It also covers text beside a figure that explains how to read it (what each row, marker
   or line means) or lists several readings of one quantity. Judge it by the visualization skill's checks for a figure a
-  reader sees. The fix changes the figure: show the primary reading, name each axis by the quantity's standard name
-  with which way is better, and move a diagnostic to the appendix. A reworded caption is not a fix, and a one-clause
-  note on a reference line the axis cannot show passes.
+  reader sees. The fix changes the figure: show the primary reading, name each axis by its standard term with which way is
+  better, and move a diagnostic to the appendix. A reworded caption is not a fix, and a one-clause note on a reference
+  line the axis cannot show passes.
 
 How a sentence makes its claim:
 
@@ -106,20 +106,18 @@ How a sentence makes its claim:
   reader's field that the document uses without a short plain explanation where it first appears ("the
   Benjamini-Hochberg procedure" for software engineers, "idempotent" for data scientists). It also covers vocabulary
   carried over from the source material (a project's own name for a test, a read or a dataset) and a nickname, label or
-  compressed noun phrase coined during the work ("the warm path," "tier-2 scores"). It covers a paraphrase standing in
-  for a standard term this reader knows ("each half scored by a model trained on the other half" for cross-fitting). So
-  does a pair of plain words that a reader outside the work has never seen together ("a two-click gap," "the late-reply
-  cost"), whose meaning the reader has to guess. A name the document gives something new ("the companion" for a function
-  added beside an old one) counts too. So does a second name for something the document already named ("the pool" and
-  "the candidate pool"); the fix keeps the name a reader outside the work would know and uses it throughout. So do an
-  abbreviation the intended reader does not know, used before it is defined, and an invented term where the field has a
-  standard one. A term the intended reader knows, as defined above, is not shorthand. The fix explains a term of art in
-  a short plain clause where it first appears and keeps the term ("idempotent, meaning that sending a request twice has
-  the same effect as sending it once"). For any other term, the fix uses the standard term where this reader's field has
-  one, and otherwise explains the term the same way or replaces it with the plain description. A coined pair with no
-  standard term is replaced with the plain words it stands for ("the two extra clicks the new menu takes"). Explain in
-  words the intended reader knows, never with a statistic or another unexplained term: "the estimate is too close to
-  zero, given its noise, to rule zero out," not "a t of 1.4 on 22 df."
+  compressed noun phrase coined during the work ("the warm path," "tier-2 scores"). So does a pair of plain words that a
+  reader outside the work has never seen together ("a two-click gap," "the late-reply cost"), whose meaning the reader
+  has to guess. A name the document gives something new ("the companion" for a function added beside an old one) counts
+  too. So does a second name for something the document already named ("the pool" and "the candidate pool"); the fix
+  keeps the name a reader outside the work would know and uses it throughout. So do an abbreviation the intended reader
+  does not know, used before it is defined, and an invented term or a paraphrase where the field has a standard term. A term the intended
+  reader knows, as defined above, is not shorthand. The fix explains a term of art in a short plain clause where it
+  first appears and keeps the term ("idempotent, meaning that sending a request twice has the same effect as sending it
+  once"). For any other term, the fix explains it the same way or replaces it with the plain description or the standard
+  term. A coined pair is replaced with the plain words it stands for ("the two extra clicks the new menu takes").
+  Explain in words the intended reader knows, never with a statistic or another unexplained term: "the estimate is too
+  close to zero, given its noise, to rule zero out," not "a t of 1.4 on 22 df."
 - `figurative`: a word used in a sense other than its literal one for this subject, stock or fresh. That covers an idiom
   anyone could use about anything ("move the needle," "unlock," "landscape") and an artifact given a will or a voice
   ("the data wants"). It also covers an image the writer made up, such as a method called a ladder, bridge or lens, or a

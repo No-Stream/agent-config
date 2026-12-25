@@ -18,7 +18,7 @@ When the project's plan records an agreed sampling strategy (fewer days, a rando
 ## Structure
 
 - Open with a short cell, a line or a few bullets rendered from the config or data, stating the question, the data (source, population, time window, sampling, pull date), the result's status (final, interim, simulated, at what scale) and where the main results are; estimator and pooling detail go to the appendix.
-- Before the first result, define each method, model or arm compared in one sentence, in a short list for a reader who knows the field, naming standard methods without explaining them. Call each by one name everywhere (prose, table rows, labels, legends), the field's standard term where it exists and otherwise what the thing is, replacing any code coined during the work rather than prefixing it.
+- Before the first result, define each method, model or arm compared in one plain sentence, in a short list for a reader who knows the field, naming standard methods without explaining them. Call each by one plain name everywhere (prose, table rows, labels, legends), the field's standard one where it exists, replacing any code coined during the work rather than prefixing it.
 - Keep one population, unit, outcome window and estimator throughout; a section that changes one says so first.
 - Keep each cell to a few named steps, not one `run_everything(...)` call that hides them. Move substantial logic (more than about 20 lines of transforms, estimation or plotting) into an importable module, or a helpers cell when it is display-only and one-off. Fix a library you own rather than work around it in a cell.
 - Search the notebook before adding a cell: work that varies something already there (another estimator, a wider sweep) extends that section, and other new work goes where it belongs in the argument (main result, then support, then detail), not at the end. Replace what a change supersedes, drop debugging outputs once their bug is fixed, and rebuild from an outline when patches pile up.
@@ -35,7 +35,7 @@ When the project's plan records an agreed sampling strategy (fewer days, a rando
 - Open each section with the figure for its core comparison, then breakdowns (per segment, per fold); ablations and diagnostics go in an appendix. Say how a pooled result is weighted.
 - `display()` every frame: only a cell's last bare expression renders, and IPython's output cache keeps that object alive after `del`. Show each matplotlib figure once, with `plt.show()`.
 - Preview a few rows of the columns you need. In a notebook a person reads, show each finding as a figure in the main body and its full table in the appendix (every candidate, neutral and negative results included), raising the row limit (`pl.Config.set_tbl_rows`) instead of filtering.
-- Round each metric to the precision it needs (a global three decimals shows 0.0004 as 0.000), cast integer-valued floats to integers, and name columns by the quantity's standard name with units, not by coined labels or abbreviations the reader's field doesn't use.
+- Round each metric to the precision it needs (a global three decimals shows 0.0004 as 0.000), cast integer-valued floats to integers, and name columns by the quantity's standard term with units, not abbreviations or coined labels.
 - Keep the saved file small: cap figure sizes that scale with the data, and put per-iteration logs behind a verbosity flag.
 
 ## Running
