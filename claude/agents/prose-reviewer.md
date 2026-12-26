@@ -96,7 +96,7 @@ What a passage gives the reader:
 - `figure`: a figure whose point a reader cannot get at a glance, or a caption that repeats what the figure's title,
   labels or legend already say. It also covers text beside a figure that explains how to read it (what each row, marker
   or line means) or lists several readings of one quantity. Judge it by the visualization skill's checks for a figure a
-  reader sees. The fix changes the figure: show the primary reading, name each axis in plain words with which way is
+  reader sees. The fix changes the figure: show the primary reading, name each axis by its standard term with which way is
   better, and move a diagnostic to the appendix. A reworded caption is not a fix, and a one-clause note on a reference
   line the axis cannot show passes.
 
@@ -111,7 +111,7 @@ How a sentence makes its claim:
   has to guess. A name the document gives something new ("the companion" for a function added beside an old one) counts
   too. So does a second name for something the document already named ("the pool" and "the candidate pool"); the fix
   keeps the name a reader outside the work would know and uses it throughout. So do an abbreviation the intended reader
-  does not know, used before it is defined, and an invented term where the field has a standard one. A term the intended
+  does not know, used before it is defined, and an invented term or a paraphrase where the field has a standard term. A term the intended
   reader knows, as defined above, is not shorthand. The fix explains a term of art in a short plain clause where it
   first appears and keeps the term ("idempotent, meaning that sending a request twice has the same effect as sending it
   once"). For any other term, the fix explains it the same way or replaces it with the plain description or the standard

@@ -35,7 +35,7 @@ When the project's plan records an agreed sampling strategy (fewer days, a rando
 - Open each section with the figure for its core comparison, then breakdowns (per segment, per fold); ablations and diagnostics go in an appendix. Say how a pooled result is weighted.
 - `display()` every frame: only a cell's last bare expression renders, and IPython's output cache keeps that object alive after `del`. Show each matplotlib figure once, with `plt.show()`.
 - Preview a few rows of the columns you need. In a notebook a person reads, show each finding as a figure in the main body and its full table in the appendix (every candidate, neutral and negative results included), raising the row limit (`pl.Config.set_tbl_rows`) instead of filtering.
-- Round each metric to the precision it needs (a global three decimals shows 0.0004 as 0.000), cast integer-valued floats to integers, and name columns in plain words with units, not abbreviations or coined labels.
+- Round each metric to the precision it needs (a global three decimals shows 0.0004 as 0.000), cast integer-valued floats to integers, and name columns by the quantity's standard term with units, not abbreviations or coined labels.
 - Keep the saved file small: cap figure sizes that scale with the data, and put per-iteration logs behind a verbosity flag.
 
 ## Running

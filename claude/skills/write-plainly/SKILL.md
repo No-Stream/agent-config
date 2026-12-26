@@ -172,6 +172,7 @@ These show the register and the kind of repair. They are not facts to reuse.
 | Recall rose from 0.71 to 0.78, precision fell from 0.83 to 0.80, and F1 rose from 0.76 to 0.79. | Recall rose and precision fell slightly, for a small net gain in F1 (Table 2). |
 | The pass rate rose after the round-3 fix — a big win. | The pass rate rose after the grader fix that rejects symlinked paths. (If the source does not say what the fix was, flag the label instead of guessing.) |
 | The model was trained on 2M examples. Note that results may vary on other datasets, and further work is needed. | The model was trained on 2M examples. (Cut the generic caveat. If particular untested datasets matter, name them in the limitations section.) |
+| Each half of the data was scored by a model trained on the other half. (for readers who train models) | We cross-fitted the model on two folds. |
 | No library clears the bar we set for cold starts. | No library starts in under 200 ms, the limit we set. |
 | No browser has ever shipped this API without a flag. | We could not find a browser that ships this API without a flag. |
 | Fix the broken cache eviction (a proposal title, read by the cache's owners) | Size-aware eviction for the page cache |
